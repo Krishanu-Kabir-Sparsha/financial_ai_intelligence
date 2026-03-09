@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--                BIAS MONITORING VIEWS                         -->
+    <!-- ============================================================ -->
+
+    <record id="view_bias_tree" model="ir.ui.view">
+        <field name="name">financial.ai.bias.list</field>
+        <field name="model">financial.ai.bias</field>
+        <field name="arch" type="xml">
+            <list string="Bias Detection"
+                  decoration-danger="bias_severity in ('high', 'critical')"
+                  decoration-warning="bias_severity == 'medium'">
+                <field name="alert_reference"/>
+                <field name="detection_date"/>
+                <field name="decision_domain" widget="badge"/>
+                <field name="protected_attribute"/>
+                <field name="attribute_value_a"/>
+                <field name="attribute_value_b"/>
+                <field name="disparate_impact"/>
+                <field name="is_biased"/>
+                <field name="bias_severity" widget="badge"
+                       decoration-danger="bias_severity in ('high', 'critical')"
+                       decoration-warning="bias_severity == 'medium'"
+                       decoration-info="bias_severity == 'low'"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state=='detected'"
+                       decoration-info="state=='reviewed'"
+                       decoration-success="state in ('mitigated', 'cleared')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bias_form" model="ir.ui.view">
+        <field name="name">financial.ai.bias.form</field>
+        <field name="model">financial.ai.bias</field>
+        <field name="arch" type="xml">
+            <form string="Bias Detection Alert">
+                <header>
+                    <button name="action_mark_reviewed"
+                            string="Under Review" type="object"
+                            class="btn-primary"
+                            invisible="state != 'detected'"/>
+                    <button name="action_mark_mitigated"
+                            string="Mitigated" type="object"
+                            class="btn-success"
+                            invisible="state != 'reviewed'"/>
+                    <button name="action_clear"
+                            string="Clear — No Bias" type="object"
+                            invisible="state not in ('draft', 'detected', 'reviewed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="detected,reviewed,mitigated"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="alert_reference" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Detection">
+                            <field name="decision_domain"/>
+                            <field name="protected_attribute"/>
+                            <field name="detection_date"/>
+                            <field name="is_biased"/>
+                            <field name="bias_severity"/>
+                        </group>
+                        <group string="Fairness Metrics">
+                            <field name="disparate_impact"/>
+                            <field name="demographic_parity"/>
+                            <field name="equal_opportunity"/>
+                            <field name="statistical_parity_diff"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Group A">
+                            <field name="attribute_value_a"/>
+                            <field name="group_a_total"/>
+                            <field name="group_a_positive"/>
+                        </group>
+                        <group string="Group B">
+                            <field name="attribute_value_b"/>
+                            <field name="group_b_total"/>
+                            <field name="group_b_positive"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Analysis">
+                            <field name="analysis_details"/>
+                        </page>
+                        <page string="Remediation">
+                            <field name="remediation_suggestion"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bias_alerts" model="ir.actions.act_window">
+        <field name="name">Bias Detection</field>
+        <field name="res_model">financial.ai.bias</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_bias_alerts"
+              name="Bias Detection"
+              parent="menu_financial_ai_risk"
+              action="action_bias_alerts"
+              sequence="30"/>
+
+    <!-- Bias Dashboard QWeb Template -->
+    <record id="bias_dashboard_template" model="ir.ui.view">
+        <field name="name">Bias Monitor Dashboard</field>
+        <field name="type">qweb</field>
+        <field name="key">financial_ai_intelligence.bias_dashboard_template</field>
+        <field name="arch" type="xml">
+            <t t-name="financial_ai_intelligence.bias_dashboard_template">
+                <t t-call="web.layout">
+                    <div class="container-fluid py-4">
+                        <h2 class="mb-4">
+                            <i class="fa fa-balance-scale text-info"/>
+                            Bias Monitoring Dashboard
+                        </h2>
+                        <div id="biasData" t-att-data-bias="bias_data"/>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card border-info mb-3">
+                                    <div class="card-body text-center">
+                                        <h5>Total Checks</h5>
+                                        <p class="display-4 text-info" id="totalChecks">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-danger mb-3">
+                                    <div class="card-body text-center">
+                                        <h5>Bias Detected</h5>
+                                        <p class="display-4 text-danger" id="biasCount">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-success mb-3">
+                                    <div class="card-body text-center">
+                                        <h5>Mitigated</h5>
+                                        <p class="display-4 text-success" id="mitigatedCount">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Fairness Metrics by Domain</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="biasChart" height="300"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+
+</odoo>

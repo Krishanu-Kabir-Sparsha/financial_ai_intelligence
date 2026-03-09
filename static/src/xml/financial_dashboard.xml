@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="financial_ai_intelligence.DashboardCharts">
+        <div class="o_financial_ai_dashboard">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="d-flex justify-content-between align-items-center flex-wrap">
+                    <div>
+                        <h1><i class="fa fa-bar-chart"/> Financial AI Intelligence</h1>
+                        <div class="subtitle">AI-Powered Financial Analytics Dashboard</div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap mt-2 mt-md-0">
+                        <button class="btn btn-light btn-sm" t-on-click="() => this.onNavClick('financial_ai_intelligence.action_financial_dataset')">
+                            <i class="fa fa-database"/> Dataset
+                        </button>
+                        <button class="btn btn-light btn-sm" t-on-click="() => this.onNavClick('financial_ai_intelligence.action_fraud_alerts')">
+                            <i class="fa fa-shield"/> Fraud
+                        </button>
+                        <button class="btn btn-light btn-sm" t-on-click="() => this.onNavClick('financial_ai_intelligence.action_credit_risk')">
+                            <i class="fa fa-exclamation-triangle"/> Risk
+                        </button>
+                        <button class="btn btn-light btn-sm" t-on-click="() => this.onNavClick('financial_ai_intelligence.action_bias_alerts')">
+                            <i class="fa fa-balance-scale"/> Bias
+                        </button>
+                        <button class="btn btn-light btn-sm" t-on-click="() => this.onNavClick('financial_ai_intelligence.action_recommendations')">
+                            <i class="fa fa-lightbulb-o"/> Recommendations
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error state -->
+            <t t-if="state.error">
+                <div class="alert alert-info mt-3">
+                    <i class="fa fa-info-circle"/> <t t-esc="state.error"/>
+                </div>
+            </t>
+
+            <!-- KPI Cards -->
+            <div class="row mb-3">
+                <div class="col-md-3 col-sm-6">
+                    <div class="kpi-card revenue">
+                        <div class="kpi-label">Latest Revenue</div>
+                        <div class="kpi-value" t-esc="state.kpi.totalRevenue"/>
+                        <div t-if="state.kpi.revenueGrowth !== null"
+                             t-attf-class="kpi-trend {{ parseFloat(state.kpi.revenueGrowth) >= 0 ? 'up' : 'down' }}">
+                            <i t-attf-class="fa {{ parseFloat(state.kpi.revenueGrowth) >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }}"/>
+                            <t t-esc="Math.abs(parseFloat(state.kpi.revenueGrowth))"/>%
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="kpi-card expense">
+                        <div class="kpi-label">Latest Expense</div>
+                        <div class="kpi-value" t-esc="state.kpi.totalExpense"/>
+                        <div t-if="state.kpi.expenseGrowth !== null"
+                             t-attf-class="kpi-trend {{ parseFloat(state.kpi.expenseGrowth) >= 0 ? 'down' : 'up' }}">
+                            <i t-attf-class="fa {{ parseFloat(state.kpi.expenseGrowth) >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }}"/>
+                            <t t-esc="Math.abs(parseFloat(state.kpi.expenseGrowth))"/>%
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="kpi-card profit">
+                        <div class="kpi-label">Net Margin</div>
+                        <div class="kpi-value" t-esc="state.kpi.netMargin"/>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="kpi-card cashflow">
+                        <div class="kpi-label">Cash Position</div>
+                        <div class="kpi-value" t-esc="state.kpi.cashPosition"/>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">
+                            <i class="fa fa-line-chart text-success"/> Revenue Trend
+                        </div>
+                        <div style="position: relative; height: 280px;">
+                            <canvas t-ref="revenueChart"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">
+                            <i class="fa fa-bar-chart text-danger"/> Expense Trend
+                        </div>
+                        <div style="position: relative; height: 280px;">
+                            <canvas t-ref="expenseChart"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">
+                            <i class="fa fa-percent text-primary"/> Profitability Margins
+                        </div>
+                        <div style="position: relative; height: 280px;">
+                            <canvas t-ref="profitChart"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <div class="chart-title">
+                            <i class="fa fa-money text-warning"/> Cash Flow
+                        </div>
+                        <div style="position: relative; height: 280px;">
+                            <canvas t-ref="cashflowChart"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--                PREDICTIVE DASHBOARD VIEWS                    -->
+    <!-- ============================================================ -->
+
+    <!-- Model Registry Views -->
+    <record id="view_model_registry_tree" model="ir.ui.view">
+        <field name="name">financial.ai.model.registry.list</field>
+        <field name="model">financial.ai.model.registry</field>
+        <field name="arch" type="xml">
+            <list string="AI Model Registry"
+                  decoration-success="stage=='production'"
+                  decoration-info="stage=='staging'"
+                  decoration-muted="stage=='archived'">
+                <field name="display_name"/>
+                <field name="model_type"/>
+                <field name="task"/>
+                <field name="version"/>
+                <field name="primary_metric" string="Score"/>
+                <field name="stage" widget="badge"
+                       decoration-success="stage=='production'"
+                       decoration-info="stage=='staging'"
+                       decoration-warning="stage=='development'"/>
+                <field name="training_date"/>
+                <field name="model_size_kb" string="Size (KB)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_model_registry_form" model="ir.ui.view">
+        <field name="name">financial.ai.model.registry.form</field>
+        <field name="model">financial.ai.model.registry</field>
+        <field name="arch" type="xml">
+            <form string="AI Model">
+                <header>
+                    <button name="action_promote_to_production"
+                            string="Promote to Production"
+                            type="object" class="btn-primary"
+                            invisible="stage == 'production'"
+                            groups="financial_ai_intelligence.group_ai_admin"/>
+                    <button name="action_archive"
+                            string="Archive" type="object"
+                            invisible="stage == 'archived'"/>
+                    <field name="stage" widget="statusbar"
+                           statusbar_visible="development,staging,production"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Model Info">
+                            <field name="name"/>
+                            <field name="model_type"/>
+                            <field name="task"/>
+                            <field name="version"/>
+                        </group>
+                        <group string="Metrics">
+                            <field name="primary_metric_name"/>
+                            <field name="primary_metric"/>
+                            <field name="model_size_kb"/>
+                            <field name="training_date"/>
+                            <field name="promoted_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Metrics Detail">
+                            <field name="metrics_json" widget="ace" options="{'mode': 'json'}"/>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_model_registry" model="ir.actions.act_window">
+        <field name="name">AI Model Registry</field>
+        <field name="res_model">financial.ai.model.registry</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_model_registry"
+              name="Model Registry"
+              parent="menu_financial_ai_ai"
+              action="action_model_registry"
+              sequence="10"/>
+
+    <!-- Feature Store Views -->
+    <record id="view_feature_store_tree" model="ir.ui.view">
+        <field name="name">financial.ai.feature.store.list</field>
+        <field name="model">financial.ai.feature.store</field>
+        <field name="arch" type="xml">
+            <list string="Feature Store">
+                <field name="feature_name"/>
+                <field name="feature_group" widget="badge"/>
+                <field name="entity_model"/>
+                <field name="entity_id"/>
+                <field name="computed_date"/>
+                <field name="version"/>
+                <field name="is_current" widget="boolean_toggle"/>
+                <field name="is_expired"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_feature_store" model="ir.actions.act_window">
+        <field name="name">Feature Store</field>
+        <field name="res_model">financial.ai.feature.store</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_feature_store"
+              name="Feature Store"
+              parent="menu_financial_ai_ai"
+              action="action_feature_store"
+              sequence="20"/>
+
+    <!-- Predictive Dashboard Template -->
+    <record id="predictive_dashboard_template" model="ir.ui.view">
+        <field name="name">Predictive Dashboard</field>
+        <field name="type">qweb</field>
+        <field name="key">financial_ai_intelligence.predictive_dashboard_template</field>
+        <field name="arch" type="xml">
+            <t t-name="financial_ai_intelligence.predictive_dashboard_template">
+                <t t-call="web.layout">
+                    <t t-set="head">
+                        <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"/>
+                    </t>
+                    <div class="container-fluid py-4">
+                        <h2 class="mb-4">
+                            <i class="fa fa-line-chart text-primary"/> Predictive Analytics Dashboard
+                        </h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Revenue Forecast</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="revenueForecastChart" height="300"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header bg-info text-white">
+                                        <h5 class="mb-0">Model Registry</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="modelRegistryData"
+                                             t-att-data-registry="model_registry"/>
+                                        <p>View trained models in the AI Model Registry menu.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+
+</odoo>

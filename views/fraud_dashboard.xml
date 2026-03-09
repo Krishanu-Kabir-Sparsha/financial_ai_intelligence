@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--                FRAUD DETECTION VIEWS                         -->
+    <!-- ============================================================ -->
+
+    <record id="view_fraud_tree" model="ir.ui.view">
+        <field name="name">financial.ai.fraud.list</field>
+        <field name="model">financial.ai.fraud</field>
+        <field name="arch" type="xml">
+            <list string="Fraud Alerts"
+                  decoration-danger="severity_level=='critical'"
+                  decoration-warning="severity_level=='high'"
+                  decoration-info="state=='investigating'">
+                <field name="alert_reference"/>
+                <field name="detection_date"/>
+                <field name="fraud_type" widget="badge"/>
+                <field name="severity_level" widget="badge"
+                       decoration-danger="severity_level=='critical'"
+                       decoration-warning="severity_level=='high'"/>
+                <field name="transaction_amount"/>
+                <field name="deviation_percentage"/>
+                <field name="confidence"/>
+                <field name="detection_method"/>
+                <field name="partner_id"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state=='new'"
+                       decoration-info="state=='investigating'"
+                       decoration-success="state=='resolved'"
+                       decoration-muted="state=='false_positive'"/>
+                <field name="investigator_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fraud_form" model="ir.ui.view">
+        <field name="name">financial.ai.fraud.form</field>
+        <field name="model">financial.ai.fraud</field>
+        <field name="arch" type="xml">
+            <form string="Fraud Alert">
+                <header>
+                    <button name="action_start_investigation"
+                            string="Investigate" type="object"
+                            class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_confirm_fraud"
+                            string="Confirm Fraud" type="object"
+                            class="btn-danger"
+                            invisible="state != 'investigating'"/>
+                    <button name="action_mark_false_positive"
+                            string="False Positive" type="object"
+                            invisible="state not in ('new', 'investigating')"/>
+                    <button name="action_resolve"
+                            string="Resolve" type="object"
+                            class="btn-success"
+                            invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,investigating,confirmed,resolved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title">
+                        <h1><field name="alert_reference" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Alert Details">
+                            <field name="fraud_type"/>
+                            <field name="severity_score"/>
+                            <field name="severity_level"/>
+                            <field name="detection_date"/>
+                            <field name="detection_method"/>
+                            <field name="confidence" widget="progressbar"/>
+                        </group>
+                        <group string="Transaction">
+                            <field name="transaction_amount"/>
+                            <field name="expected_amount"/>
+                            <field name="deviation_amount"/>
+                            <field name="deviation_percentage"/>
+                            <field name="partner_id"/>
+                            <field name="transaction_date"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Investigation">
+                            <field name="investigator_id"/>
+                            <field name="financial_impact"/>
+                            <field name="resolution_date"/>
+                        </group>
+                        <group string="Source">
+                            <field name="source_model"/>
+                            <field name="source_record_id"/>
+                            <field name="anomaly_score"/>
+                            <field name="model_version"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="AI Explanation">
+                            <field name="explanation"/>
+                        </page>
+                        <page string="Investigation Notes">
+                            <field name="investigation_notes"/>
+                        </page>
+                        <page string="Resolution">
+                            <field name="resolution_notes"/>
+                        </page>
+                        <page string="Prevention">
+                            <field name="prevention_action"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fraud_search" model="ir.ui.view">
+        <field name="name">financial.ai.fraud.search</field>
+        <field name="model">financial.ai.fraud</field>
+        <field name="arch" type="xml">
+            <search string="Fraud Alerts">
+                <field name="alert_reference"/>
+                <field name="fraud_type"/>
+                <field name="partner_id"/>
+                <filter name="filter_new" string="New Alerts"
+                        domain="[('state', '=', 'new')]"/>
+                <filter name="filter_investigating" string="Investigating"
+                        domain="[('state', '=', 'investigating')]"/>
+                <filter name="filter_confirmed" string="Confirmed"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <filter name="filter_critical" string="Critical"
+                        domain="[('severity_level', '=', 'critical')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Fraud Type"
+                            context="{'group_by': 'fraud_type'}"/>
+                    <filter name="group_severity" string="Severity"
+                            context="{'group_by': 'severity_level'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_method" string="Method"
+                            context="{'group_by': 'detection_method'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fraud_alerts" model="ir.actions.act_window">
+        <field name="name">Fraud Alerts</field>
+        <field name="res_model">financial.ai.fraud</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_fraud_search"/>
+        <field name="context">{'search_default_filter_new': 1}</field>
+    </record>
+
+    <menuitem id="menu_fraud_alerts"
+              name="Fraud Alerts"
+              parent="menu_financial_ai_risk"
+              action="action_fraud_alerts"
+              sequence="10"/>
+
+    <!-- Fraud Dashboard QWeb Template -->
+    <record id="fraud_dashboard_template" model="ir.ui.view">
+        <field name="name">Fraud Dashboard</field>
+        <field name="type">qweb</field>
+        <field name="key">financial_ai_intelligence.fraud_dashboard_template</field>
+        <field name="arch" type="xml">
+            <t t-name="financial_ai_intelligence.fraud_dashboard_template">
+                <t t-call="web.layout">
+                    <div class="container-fluid py-4">
+                        <h2 class="mb-4">
+                            <i class="fa fa-shield text-danger"/> Fraud Detection Dashboard
+                        </h2>
+                        <div id="fraudData" t-att-data-fraud="fraud_data"/>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card bg-danger text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h3 class="card-title">New Alerts</h3>
+                                        <p class="display-4" id="newAlertCount">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h3 class="card-title">Investigating</h3>
+                                        <p class="display-4" id="investigatingCount">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-info text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h3 class="card-title">Total Alerts</h3>
+                                        <p class="display-4" id="totalAlertCount">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-dark text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h3 class="card-title">Financial Impact</h3>
+                                        <p class="display-4" id="totalImpact">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+
+</odoo>

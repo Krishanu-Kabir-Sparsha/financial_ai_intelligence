@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="seq_financial_dataset" model="ir.sequence">
+        <field name="name">Financial AI Dataset</field>
+        <field name="code">financial.ai.dataset</field>
+        <field name="prefix">FAD/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_fraud_alert" model="ir.sequence">
+        <field name="name">Fraud Alert</field>
+        <field name="code">financial.ai.fraud</field>
+        <field name="prefix">FRD/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_bias_alert" model="ir.sequence">
+        <field name="name">Bias Detection Alert</field>
+        <field name="code">financial.ai.bias</field>
+        <field name="prefix">BIAS/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

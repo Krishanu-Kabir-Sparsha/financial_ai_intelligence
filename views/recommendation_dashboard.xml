@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--              RECOMMENDATION VIEWS                            -->
+    <!-- ============================================================ -->
+
+    <record id="view_recommendation_tree" model="ir.ui.view">
+        <field name="name">financial.ai.recommendation.list</field>
+        <field name="model">financial.ai.recommendation</field>
+        <field name="arch" type="xml">
+            <list string="AI Recommendations"
+                  decoration-danger="priority=='critical'"
+                  decoration-warning="priority=='high'">
+                <field name="title"/>
+                <field name="category" widget="badge"/>
+                <field name="priority" widget="badge"
+                       decoration-danger="priority=='critical'"
+                       decoration-warning="priority=='high'"/>
+                <field name="estimated_savings"/>
+                <field name="estimated_roi"/>
+                <field name="confidence" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-info="state=='pending'"
+                       decoration-success="state=='implemented'"
+                       decoration-primary="state=='accepted'"
+                       decoration-muted="state=='rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_recommendation_form" model="ir.ui.view">
+        <field name="name">financial.ai.recommendation.form</field>
+        <field name="model">financial.ai.recommendation</field>
+        <field name="arch" type="xml">
+            <form string="AI Recommendation">
+                <header>
+                    <button name="action_accept" string="Accept"
+                            type="object" class="btn-primary"
+                            invisible="state != 'pending'"/>
+                    <button name="action_reject" string="Reject"
+                            type="object"
+                            invisible="state != 'pending'"/>
+                    <button name="action_implement" string="Mark Implemented"
+                            type="object" class="btn-success"
+                            invisible="state != 'accepted'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,accepted,implemented"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="title"/></h1>
+                    </div>
+                    <group>
+                        <group string="Details">
+                            <field name="category"/>
+                            <field name="priority"/>
+                            <field name="confidence" widget="progressbar"/>
+                        </group>
+                        <group string="Impact">
+                            <field name="estimated_savings"/>
+                            <field name="estimated_roi"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Rationale">
+                            <field name="rationale"/>
+                        </page>
+                        <page string="Expected Impact">
+                            <field name="expected_impact"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_recommendation_search" model="ir.ui.view">
+        <field name="name">financial.ai.recommendation.search</field>
+        <field name="model">financial.ai.recommendation</field>
+        <field name="arch" type="xml">
+            <search string="Recommendations">
+                <field name="title"/>
+                <field name="category"/>
+                <filter name="filter_pending" string="Pending"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter name="filter_critical" string="Critical"
+                        domain="[('priority', '=', 'critical')]"/>
+                <filter name="filter_high_roi" string="High ROI (&gt;100%)"
+                        domain="[('estimated_roi', '>', 100)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_category" string="Category"
+                            context="{'group_by': 'category'}"/>
+                    <filter name="group_priority" string="Priority"
+                            context="{'group_by': 'priority'}"/>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_recommendations" model="ir.actions.act_window">
+        <field name="name">AI Recommendations</field>
+        <field name="res_model">financial.ai.recommendation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_recommendation_search"/>
+        <field name="context">{'search_default_filter_pending': 1}</field>
+    </record>
+
+    <menuitem id="menu_recommendations"
+              name="AI Recommendations"
+              parent="menu_financial_ai_dashboards"
+              action="action_recommendations"
+              sequence="10"/>
+
+    <!-- Recommendation Dashboard QWeb Template -->
+    <record id="recommendation_dashboard_template" model="ir.ui.view">
+        <field name="name">Recommendation Dashboard</field>
+        <field name="type">qweb</field>
+        <field name="key">financial_ai_intelligence.recommendation_dashboard_template</field>
+        <field name="arch" type="xml">
+            <t t-name="financial_ai_intelligence.recommendation_dashboard_template">
+                <t t-call="web.layout">
+                    <div class="container-fluid py-4">
+                        <h2 class="mb-4">
+                            <i class="fa fa-lightbulb-o text-warning"/>
+                            AI Recommendations Dashboard
+                        </h2>
+                        <div id="recData" t-att-data-rec="rec_data"/>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h5>Pending</h5>
+                                        <p class="display-4" id="pendingCount">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h5>Total Savings</h5>
+                                        <p class="display-4" id="totalSavings">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-3">
+                                    <div class="card-header">Recommendations by Category</div>
+                                    <div class="card-body">
+                                        <canvas id="recCategoryChart" height="200"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+
+</odoo>

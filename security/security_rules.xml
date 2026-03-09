@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--                    SECURITY GROUPS                           -->
+    <!-- ============================================================ -->
+
+    <record id="module_category_financial_ai" model="ir.module.category">
+        <field name="name">Financial AI Intelligence</field>
+        <field name="description">AI-Powered Financial Analytics</field>
+        <field name="sequence">100</field>
+    </record>
+
+    <!-- Financial Analyst -->
+    <record id="group_financial_analyst" model="res.groups">
+        <field name="name">Financial Analyst</field>
+        <field name="category_id" ref="module_category_financial_ai"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can view dashboards and analytics data.</field>
+    </record>
+
+    <!-- Finance Manager -->
+    <record id="group_finance_manager" model="res.groups">
+        <field name="name">Finance Manager</field>
+        <field name="category_id" ref="module_category_financial_ai"/>
+        <field name="implied_ids" eval="[(4, ref('group_financial_analyst'))]"/>
+        <field name="comment">Can manage analytics configuration and approve recommendations.</field>
+    </record>
+
+    <!-- Risk Officer -->
+    <record id="group_risk_officer" model="res.groups">
+        <field name="name">Risk Officer</field>
+        <field name="category_id" ref="module_category_financial_ai"/>
+        <field name="implied_ids" eval="[(4, ref('group_financial_analyst'))]"/>
+        <field name="comment">Can manage credit risk, fraud, and bias detection.</field>
+    </record>
+
+    <!-- Auditor -->
+    <record id="group_auditor" model="res.groups">
+        <field name="name">Auditor</field>
+        <field name="category_id" ref="module_category_financial_ai"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Read-only access for audit purposes.</field>
+    </record>
+
+    <!-- System Administrator -->
+    <record id="group_ai_admin" model="res.groups">
+        <field name="name">AI System Administrator</field>
+        <field name="category_id" ref="module_category_financial_ai"/>
+        <field name="implied_ids" eval="[(4, ref('group_finance_manager')), (4, ref('group_risk_officer'))]"/>
+        <field name="comment">Full access to all Financial AI features including model management.</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!--                    RECORD RULES                              -->
+    <!-- ============================================================ -->
+
+    <!-- Company-level record rules -->
+    <record id="rule_financial_dataset_company" model="ir.rule">
+        <field name="name">Financial Dataset: Company</field>
+        <field name="model_id" ref="model_financial_ai_dataset"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_revenue_company" model="ir.rule">
+        <field name="name">Revenue Analytics: Company</field>
+        <field name="model_id" ref="model_financial_ai_revenue"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_expense_company" model="ir.rule">
+        <field name="name">Expense Analytics: Company</field>
+        <field name="model_id" ref="model_financial_ai_expense"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_profitability_company" model="ir.rule">
+        <field name="name">Profitability: Company</field>
+        <field name="model_id" ref="model_financial_ai_profitability"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_cashflow_company" model="ir.rule">
+        <field name="name">Cash Flow: Company</field>
+        <field name="model_id" ref="model_financial_ai_cashflow"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_tax_company" model="ir.rule">
+        <field name="name">Tax Analysis: Company</field>
+        <field name="model_id" ref="model_financial_ai_tax"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_credit_risk_company" model="ir.rule">
+        <field name="name">Credit Risk: Company</field>
+        <field name="model_id" ref="model_financial_ai_credit_risk"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_fraud_company" model="ir.rule">
+        <field name="name">Fraud Detection: Company</field>
+        <field name="model_id" ref="model_financial_ai_fraud"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_bias_company" model="ir.rule">
+        <field name="name">Bias Detection: Company</field>
+        <field name="model_id" ref="model_financial_ai_bias"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_recommendation_company" model="ir.rule">
+        <field name="name">Recommendations: Company</field>
+        <field name="model_id" ref="model_financial_ai_recommendation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_feature_store_company" model="ir.rule">
+        <field name="name">Feature Store: Company</field>
+        <field name="model_id" ref="model_financial_ai_feature_store"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_model_registry_company" model="ir.rule">
+        <field name="name">Model Registry: Company</field>
+        <field name="model_id" ref="model_financial_ai_model_registry"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Sequence for references -->
+    <record id="seq_financial_dataset" model="ir.sequence">
+        <field name="name">Financial Dataset</field>
+        <field name="code">financial.ai.dataset</field>
+        <field name="prefix">FDS/%(year)s/</field>
+        <field name="padding">6</field>
+    </record>
+
+    <record id="seq_fraud_alert" model="ir.sequence">
+        <field name="name">Fraud Alert</field>
+        <field name="code">financial.ai.fraud</field>
+        <field name="prefix">FRD/%(year)s/</field>
+        <field name="padding">6</field>
+    </record>
+
+    <record id="seq_bias_alert" model="ir.sequence">
+        <field name="name">Bias Alert</field>
+        <field name="code">financial.ai.bias</field>
+        <field name="prefix">BIA/%(year)s/</field>
+        <field name="padding">6</field>
+    </record>
+
+</odoo>

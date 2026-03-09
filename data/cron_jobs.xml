@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Daily Data Ingestion -->
+    <record id="cron_daily_ingestion" model="ir.cron">
+        <field name="name">Financial AI: Daily Data Ingestion</field>
+        <field name="model_id" ref="model_financial_ai_dataset"/>
+        <field name="state">code</field>
+        <field name="code">model.run_daily_ingestion()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">5</field>
+    </record>
+
+    <!-- Daily Fraud Scan -->
+    <record id="cron_fraud_scan" model="ir.cron">
+        <field name="name">Financial AI: Daily Fraud Scan</field>
+        <field name="model_id" ref="model_financial_ai_fraud"/>
+        <field name="state">code</field>
+        <field name="code">model.run_rule_based_detection()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">10</field>
+    </record>
+
+    <!-- Daily Anomaly Detection -->
+    <record id="cron_anomaly_detection" model="ir.cron">
+        <field name="name">Financial AI: Daily Anomaly Detection</field>
+        <field name="model_id" ref="model_financial_ai_dataset"/>
+        <field name="state">code</field>
+        <field name="code">env['financial.ai.anomaly.detection.service'].run_anomaly_detection()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">15</field>
+    </record>
+
+    <!-- Daily Forecast Update -->
+    <record id="cron_forecast_update" model="ir.cron">
+        <field name="name">Financial AI: Daily Forecast Update</field>
+        <field name="model_id" ref="model_financial_ai_revenue"/>
+        <field name="state">code</field>
+        <field name="code">env['financial.ai.forecasting.service'].run_all_forecasts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">20</field>
+    </record>
+
+    <!-- Weekly Model Retraining -->
+    <record id="cron_model_retraining" model="ir.cron">
+        <field name="name">Financial AI: Weekly Model Retraining</field>
+        <field name="model_id" ref="model_financial_ai_model_registry"/>
+        <field name="state">code</field>
+        <field name="code">env['financial.ai.model.training'].run_training_pipeline('revenue_forecast')</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">25</field>
+    </record>
+
+    <!-- Weekly Credit Risk Scoring -->
+    <record id="cron_credit_scoring" model="ir.cron">
+        <field name="name">Financial AI: Weekly Credit Risk Scoring</field>
+        <field name="model_id" ref="model_financial_ai_credit_risk"/>
+        <field name="state">code</field>
+        <field name="code">model.compute_credit_risk_scores()</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">15</field>
+    </record>
+
+    <!-- Weekly Bias Monitoring -->
+    <record id="cron_bias_monitoring" model="ir.cron">
+        <field name="name">Financial AI: Weekly Bias Monitoring</field>
+        <field name="model_id" ref="model_financial_ai_bias"/>
+        <field name="state">code</field>
+        <field name="code">model.run_bias_monitoring()</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">20</field>
+    </record>
+
+    <!-- Weekly Recommendation Generation -->
+    <record id="cron_recommendations" model="ir.cron">
+        <field name="name">Financial AI: Weekly Recommendations</field>
+        <field name="model_id" ref="model_financial_ai_recommendation"/>
+        <field name="state">code</field>
+        <field name="code">env['financial.ai.recommendation.engine'].generate_all_recommendations()</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">25</field>
+    </record>
+
+    <!-- Weekly Feature Store Update -->
+    <record id="cron_feature_store" model="ir.cron">
+        <field name="name">Financial AI: Weekly Feature Store Update</field>
+        <field name="model_id" ref="model_financial_ai_feature_store"/>
+        <field name="state">code</field>
+        <field name="code">model.compute_payment_features(); model.compute_revenue_features()</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">30</field>
+    </record>
+
+</odoo>

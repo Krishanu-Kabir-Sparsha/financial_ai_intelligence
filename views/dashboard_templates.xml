@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Main Financial Dashboard QWeb Template (served by controller) -->
+    <record id="financial_dashboard_template" model="ir.ui.view">
+        <field name="name">Financial Dashboard</field>
+        <field name="type">qweb</field>
+        <field name="key">financial_ai_intelligence.financial_dashboard_template</field>
+        <field name="arch" type="xml">
+            <t t-name="financial_ai_intelligence.financial_dashboard_template">
+                <t t-call="web.layout">
+                    <t t-set="head">
+                        <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"/>
+                    </t>
+                    <div class="container-fluid py-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>
+                                <i class="fa fa-bar-chart text-primary"/>
+                                Financial Analytics Dashboard
+                            </h2>
+                            <div>
+                                <a href="/financial_ai/predictive"
+                                   class="btn btn-outline-primary me-2">
+                                    <i class="fa fa-line-chart"/> Predictive
+                                </a>
+                                <a href="/financial_ai/fraud"
+                                   class="btn btn-outline-danger me-2">
+                                    <i class="fa fa-shield"/> Fraud
+                                </a>
+                                <a href="/financial_ai/risk"
+                                   class="btn btn-outline-warning me-2">
+                                    <i class="fa fa-exclamation-triangle"/> Risk
+                                </a>
+                                <a href="/financial_ai/bias"
+                                   class="btn btn-outline-info me-2">
+                                    <i class="fa fa-balance-scale"/> Bias
+                                </a>
+                                <a href="/financial_ai/recommendations"
+                                   class="btn btn-outline-success">
+                                    <i class="fa fa-lightbulb-o"/> Recommendations
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- KPI Row -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h6>Latest Revenue</h6>
+                                        <p class="h3" id="kpiRevenue">—</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-danger text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h6>Latest Expense</h6>
+                                        <p class="h3" id="kpiExpense">—</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white mb-3">
+                                    <div class="card-body text-center">
+                                        <h6>Net Margin</h6>
+                                        <p class="h3" id="kpiMargin">—</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-dark mb-3">
+                                    <div class="card-body text-center">
+                                        <h6>Cash Position</h6>
+                                        <p class="h3" id="kpiCash">—</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header">Revenue Trend</div>
+                                    <div class="card-body">
+                                        <canvas id="revenueTrendChart" height="300"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header">Expense Trend</div>
+                                    <div class="card-body">
+                                        <canvas id="expenseTrendChart" height="300"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header">Profitability Margins</div>
+                                    <div class="card-body">
+                                        <canvas id="marginTrendChart" height="300"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header">Cash Flow</div>
+                                    <div class="card-body">
+                                        <canvas id="cashflowTrendChart" height="300"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Injection -->
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                try {
+                                    var revData = <t t-out="revenue_data"/>;
+                                    var expData = <t t-out="expense_data"/>;
+                                    var profData = <t t-out="profit_data"/>;
+                                    var cfData = <t t-out="cashflow_data"/>;
+
+                                    // KPI updates
+                                    if (revData.revenue &amp;&amp; revData.revenue.length > 0) {
+                                        document.getElementById('kpiRevenue').textContent =
+                                            revData.revenue[revData.revenue.length - 1].toLocaleString();
+                                    }
+                                    if (expData.expenses &amp;&amp; expData.expenses.length > 0) {
+                                        document.getElementById('kpiExpense').textContent =
+                                            expData.expenses[expData.expenses.length - 1].toLocaleString();
+                                    }
+                                    if (profData.net_margin &amp;&amp; profData.net_margin.length > 0) {
+                                        document.getElementById('kpiMargin').textContent =
+                                            profData.net_margin[profData.net_margin.length - 1].toFixed(1) + '%';
+                                    }
+                                    if (cfData.closing_balance &amp;&amp; cfData.closing_balance.length > 0) {
+                                        document.getElementById('kpiCash').textContent =
+                                            cfData.closing_balance[cfData.closing_balance.length - 1].toLocaleString();
+                                    }
+
+                                    // Charts
+                                    if (typeof Chart !== 'undefined') {
+                                        if (revData.labels) {
+                                            new Chart(document.getElementById('revenueTrendChart'), {
+                                                type: 'line', data: {
+                                                    labels: revData.labels,
+                                                    datasets: [{ label: 'Revenue', data: revData.revenue,
+                                                        borderColor: '#4CAF50', tension: 0.4, fill: true,
+                                                        backgroundColor: 'rgba(76,175,80,0.1)' }]
+                                                }, options: { responsive: true }
+                                            });
+                                        }
+                                        if (expData.labels) {
+                                            new Chart(document.getElementById('expenseTrendChart'), {
+                                                type: 'bar', data: {
+                                                    labels: expData.labels,
+                                                    datasets: [{ label: 'Expenses', data: expData.expenses,
+                                                        backgroundColor: 'rgba(244,67,54,0.7)' }]
+                                                }, options: { responsive: true }
+                                            });
+                                        }
+                                        if (profData.labels) {
+                                            new Chart(document.getElementById('marginTrendChart'), {
+                                                type: 'line', data: {
+                                                    labels: profData.labels,
+                                                    datasets: [
+                                                        { label: 'Gross %', data: profData.gross_margin,
+                                                          borderColor: '#2196F3', tension: 0.4 },
+                                                        { label: 'Net %', data: profData.net_margin,
+                                                          borderColor: '#FF9800', tension: 0.4 }
+                                                    ]
+                                                }, options: { responsive: true }
+                                            });
+                                        }
+                                        if (cfData.labels) {
+                                            new Chart(document.getElementById('cashflowTrendChart'), {
+                                                type: 'bar', data: {
+                                                    labels: cfData.labels,
+                                                    datasets: [
+                                                        { label: 'Cash In', data: cfData.cash_in,
+                                                          backgroundColor: 'rgba(76,175,80,0.7)' },
+                                                        { label: 'Cash Out', data: cfData.cash_out,
+                                                          backgroundColor: 'rgba(244,67,54,0.7)' }
+                                                    ]
+                                                }, options: { responsive: true }
+                                            });
+                                        }
+                                    }
+                                } catch(e) { console.log('Dashboard init:', e); }
+                            });
+                        </script>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+
+    <!-- Client Action for OWL Dashboard -->
+    <record id="action_financial_ai_dashboard" model="ir.actions.client">
+        <field name="name">Financial AI Dashboard</field>
+        <field name="tag">financial_ai_dashboard</field>
+    </record>
+
+    <menuitem id="menu_dashboard_main"
+              name="Overview Dashboard"
+              parent="menu_financial_ai_dashboards"
+              action="action_financial_ai_dashboard"
+              sequence="5"/>
+
+</odoo>

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--                CREDIT RISK VIEWS                             -->
+    <!-- ============================================================ -->
+
+    <record id="view_credit_risk_tree" model="ir.ui.view">
+        <field name="name">financial.ai.credit.risk.list</field>
+        <field name="model">financial.ai.credit.risk</field>
+        <field name="arch" type="xml">
+            <list string="Credit Risk Scores"
+                  decoration-danger="risk_tier in ('high', 'very_high')"
+                  decoration-warning="risk_tier == 'medium'">
+                <field name="partner_id"/>
+                <field name="risk_score"/>
+                <field name="risk_tier" widget="badge"
+                       decoration-success="risk_tier in ('very_low', 'low')"
+                       decoration-warning="risk_tier == 'medium'"
+                       decoration-danger="risk_tier in ('high', 'very_high')"/>
+                <field name="risk_trend" widget="badge"
+                       decoration-success="risk_trend == 'improving'"
+                       decoration-danger="risk_trend == 'deteriorating'"/>
+                <field name="avg_payment_delay_days"/>
+                <field name="on_time_payment_rate" widget="progressbar"/>
+                <field name="total_outstanding"/>
+                <field name="total_overdue"/>
+                <field name="default_probability"/>
+                <field name="credit_utilization" widget="progressbar"/>
+                <field name="assessment_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_credit_risk_form" model="ir.ui.view">
+        <field name="name">financial.ai.credit.risk.form</field>
+        <field name="model">financial.ai.credit.risk</field>
+        <field name="arch" type="xml">
+            <form string="Credit Risk Assessment">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="partner_id"/></h1>
+                    </div>
+                    <group>
+                        <group string="Risk Score">
+                            <field name="risk_score"/>
+                            <field name="risk_tier"/>
+                            <field name="risk_trend"/>
+                            <field name="scoring_method"/>
+                            <field name="last_scored_date"/>
+                            <field name="assessment_date"/>
+                        </group>
+                        <group string="Predictions">
+                            <field name="default_probability"/>
+                            <field name="expected_loss"/>
+                            <field name="predicted_payment_delay"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Payment Behavior">
+                            <field name="avg_payment_delay_days"/>
+                            <field name="max_payment_delay_days"/>
+                            <field name="on_time_payment_rate" widget="progressbar"/>
+                            <field name="total_invoiced"/>
+                            <field name="total_outstanding"/>
+                            <field name="total_overdue"/>
+                            <field name="overdue_ratio"/>
+                        </group>
+                        <group string="Credit Limits">
+                            <field name="current_credit_limit"/>
+                            <field name="recommended_credit_limit"/>
+                            <field name="credit_utilization" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Risk Factors">
+                            <field name="risk_factors"/>
+                        </page>
+                        <page string="Recommendation">
+                            <field name="recommendation"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_credit_risk_search" model="ir.ui.view">
+        <field name="name">financial.ai.credit.risk.search</field>
+        <field name="model">financial.ai.credit.risk</field>
+        <field name="arch" type="xml">
+            <search string="Credit Risk">
+                <field name="partner_id"/>
+                <filter name="filter_high" string="High Risk"
+                        domain="[('risk_tier', 'in', ('high', 'very_high'))]"/>
+                <filter name="filter_medium" string="Medium Risk"
+                        domain="[('risk_tier', '=', 'medium')]"/>
+                <filter name="filter_overdue" string="Has Overdue"
+                        domain="[('total_overdue', '>', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_tier" string="Risk Tier"
+                            context="{'group_by': 'risk_tier'}"/>
+                    <filter name="group_trend" string="Risk Trend"
+                            context="{'group_by': 'risk_trend'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_credit_risk" model="ir.actions.act_window">
+        <field name="name">Credit Risk Scores</field>
+        <field name="res_model">financial.ai.credit.risk</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_credit_risk_search"/>
+    </record>
+
+    <menuitem id="menu_credit_risk"
+              name="Credit Risk"
+              parent="menu_financial_ai_risk"
+              action="action_credit_risk"
+              sequence="20"/>
+
+    <!-- Risk Dashboard QWeb Template -->
+    <record id="risk_dashboard_template" model="ir.ui.view">
+        <field name="name">Risk Dashboard</field>
+        <field name="type">qweb</field>
+        <field name="key">financial_ai_intelligence.risk_dashboard_template</field>
+        <field name="arch" type="xml">
+            <t t-name="financial_ai_intelligence.risk_dashboard_template">
+                <t t-call="web.layout">
+                    <div class="container-fluid py-4">
+                        <h2 class="mb-4">
+                            <i class="fa fa-exclamation-triangle text-warning"/>
+                            Risk Assessment Dashboard
+                        </h2>
+                        <div id="riskData" t-att-data-risk="risk_data"/>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h5 class="mb-0">Credit Risk Heatmap</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="riskHeatmapChart" height="400"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card shadow-sm mb-4">
+                                    <div class="card-header bg-danger text-white">
+                                        <h5 class="mb-0">Top Risk Exposures</h5>
+                                    </div>
+                                    <div class="card-body" id="topRisksPanel">
+                                        <p class="text-muted">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+
+</odoo>

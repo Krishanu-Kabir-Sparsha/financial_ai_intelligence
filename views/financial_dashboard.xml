@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!--                    MENU STRUCTURE                            -->
+    <!-- ============================================================ -->
+
+    <menuitem id="menu_financial_ai_root"
+              name="Financial AI"
+              web_icon="financial_ai_intelligence,static/description/icon.png"
+              sequence="100"/>
+
+    <menuitem id="menu_financial_ai_dashboards"
+              name="Dashboards"
+              parent="menu_financial_ai_root"
+              sequence="10"/>
+
+    <menuitem id="menu_financial_ai_analytics"
+              name="Analytics"
+              parent="menu_financial_ai_root"
+              sequence="20"/>
+
+    <menuitem id="menu_financial_ai_risk"
+              name="Risk &amp; Fraud"
+              parent="menu_financial_ai_root"
+              sequence="30"/>
+
+    <menuitem id="menu_financial_ai_ai"
+              name="AI Engine"
+              parent="menu_financial_ai_root"
+              sequence="40"/>
+
+    <menuitem id="menu_financial_ai_config"
+              name="Configuration"
+              parent="menu_financial_ai_root"
+              sequence="50"
+              groups="group_ai_admin"/>
+
+    <!-- ============================================================ -->
+    <!--                FINANCIAL DATASET VIEWS                       -->
+    <!-- ============================================================ -->
+
+    <record id="view_financial_dataset_tree" model="ir.ui.view">
+        <field name="name">financial.ai.dataset.list</field>
+        <field name="model">financial.ai.dataset</field>
+        <field name="arch" type="xml">
+            <list string="Financial Dataset" decoration-danger="is_anomaly==True"
+                  decoration-muted="state=='archived'">
+                <field name="reference"/>
+                <field name="date"/>
+                <field name="category" decoration-bf="1"/>
+                <field name="subcategory"/>
+                <field name="amount" sum="Total Amount"/>
+                <field name="partner_id"/>
+                <field name="source_model"/>
+                <field name="state" widget="badge"
+                       decoration-info="state=='draft'"
+                       decoration-success="state=='validated'"
+                       decoration-primary="state=='processed'"/>
+                <field name="is_anomaly"/>
+                <field name="data_quality_score" widget="progressbar"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_financial_dataset_form" model="ir.ui.view">
+        <field name="name">financial.ai.dataset.form</field>
+        <field name="model">financial.ai.dataset</field>
+        <field name="arch" type="xml">
+            <form string="Financial Dataset Record">
+                <header>
+                    <button name="action_validate" string="Validate"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_process" string="Mark Processed"
+                            type="object" class="btn-primary"
+                            invisible="state != 'validated'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,validated,processed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="reference" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Basic Info">
+                            <field name="date"/>
+                            <field name="category"/>
+                            <field name="subcategory"/>
+                            <field name="amount"/>
+                            <field name="quantity"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Dimensions">
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="department_id"/>
+                            <field name="region"/>
+                            <field name="country_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Source">
+                            <field name="source_model"/>
+                            <field name="source_record_id"/>
+                            <field name="period_start"/>
+                            <field name="period_end"/>
+                        </group>
+                        <group string="Quality &amp; Anomaly">
+                            <field name="data_quality_score" widget="progressbar"/>
+                            <field name="is_anomaly"/>
+                            <field name="anomaly_score"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                        <page string="Tags">
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_financial_dataset_search" model="ir.ui.view">
+        <field name="name">financial.ai.dataset.search</field>
+        <field name="model">financial.ai.dataset</field>
+        <field name="arch" type="xml">
+            <search string="Financial Dataset">
+                <field name="reference"/>
+                <field name="category"/>
+                <field name="partner_id"/>
+                <field name="region"/>
+                <filter name="filter_anomaly" string="Anomalies"
+                        domain="[('is_anomaly', '=', True)]"/>
+                <filter name="filter_revenue" string="Revenue"
+                        domain="[('category', '=', 'revenue')]"/>
+                <filter name="filter_expense" string="Expense"
+                        domain="[('category', '=', 'expense')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter name="group_category" string="Category"
+                            context="{'group_by': 'category'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'date:month'}"/>
+                    <filter name="group_partner" string="Partner"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_region" string="Region"
+                            context="{'group_by': 'region'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_financial_dataset_pivot" model="ir.ui.view">
+        <field name="name">financial.ai.dataset.pivot</field>
+        <field name="model">financial.ai.dataset</field>
+        <field name="arch" type="xml">
+            <pivot string="Financial Data Analysis">
+                <field name="category" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_financial_dataset_graph" model="ir.ui.view">
+        <field name="name">financial.ai.dataset.graph</field>
+        <field name="model">financial.ai.dataset</field>
+        <field name="arch" type="xml">
+            <graph string="Financial Data Trends" type="line">
+                <field name="date" interval="month"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_financial_dataset" model="ir.actions.act_window">
+        <field name="name">Financial Dataset</field>
+        <field name="res_model">financial.ai.dataset</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_financial_dataset_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No financial data yet
+            </p>
+            <p>Run the daily data ingestion to populate data from accounting records.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_financial_dataset"
+              name="Financial Dataset"
+              parent="menu_financial_ai_analytics"
+              action="action_financial_dataset"
+              sequence="10"/>
+
+    <!-- ============================================================ -->
+    <!--                REVENUE ANALYTICS VIEWS                       -->
+    <!-- ============================================================ -->
+
+    <record id="view_revenue_tree" model="ir.ui.view">
+        <field name="name">financial.ai.revenue.list</field>
+        <field name="model">financial.ai.revenue</field>
+        <field name="arch" type="xml">
+            <list string="Revenue Analytics">
+                <field name="date"/>
+                <field name="period_type"/>
+                <field name="total_revenue" sum="Total"/>
+                <field name="revenue_growth_rate" widget="badge"
+                       decoration-success="revenue_growth_rate > 0"
+                       decoration-danger="revenue_growth_rate &lt; 0"/>
+                <field name="average_order_value"/>
+                <field name="revenue_per_customer"/>
+                <field name="predicted_revenue"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_revenue_form" model="ir.ui.view">
+        <field name="name">financial.ai.revenue.form</field>
+        <field name="model">financial.ai.revenue</field>
+        <field name="arch" type="xml">
+            <form string="Revenue Analytics">
+                <sheet>
+                    <group>
+                        <group string="Period">
+                            <field name="date"/>
+                            <field name="period_type"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Revenue KPIs">
+                            <field name="total_revenue"/>
+                            <field name="recurring_revenue"/>
+                            <field name="non_recurring_revenue"/>
+                            <field name="revenue_growth_rate"/>
+                            <field name="average_order_value"/>
+                            <field name="revenue_per_customer"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Dimensions">
+                            <field name="product_category_id"/>
+                            <field name="partner_id"/>
+                            <field name="region"/>
+                        </group>
+                        <group string="Diagnostics">
+                            <field name="revenue_variance"/>
+                            <field name="customer_churn_impact"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Predictions">
+                            <field name="predicted_revenue"/>
+                            <field name="prediction_confidence" widget="progressbar"/>
+                            <field name="forecast_horizon_days"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Variance Analysis">
+                            <field name="variance_reason"/>
+                        </page>
+                        <page string="Top Products">
+                            <field name="top_contributing_products"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_revenue_graph" model="ir.ui.view">
+        <field name="name">financial.ai.revenue.graph</field>
+        <field name="model">financial.ai.revenue</field>
+        <field name="arch" type="xml">
+            <graph string="Revenue Trends" type="line">
+                <field name="date" interval="month"/>
+                <field name="total_revenue" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_revenue_analytics" model="ir.actions.act_window">
+        <field name="name">Revenue Analytics</field>
+        <field name="res_model">financial.ai.revenue</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+    </record>
+
+    <menuitem id="menu_revenue_analytics"
+              name="Revenue Analytics"
+              parent="menu_financial_ai_analytics"
+              action="action_revenue_analytics"
+              sequence="20"/>
+
+    <!-- ============================================================ -->
+    <!--                EXPENSE ANALYTICS VIEWS                       -->
+    <!-- ============================================================ -->
+
+    <record id="view_expense_tree" model="ir.ui.view">
+        <field name="name">financial.ai.expense.list</field>
+        <field name="model">financial.ai.expense</field>
+        <field name="arch" type="xml">
+            <list string="Expense Analytics"
+                  decoration-danger="spike_detected==True">
+                <field name="date"/>
+                <field name="expense_category"/>
+                <field name="total_expenses" sum="Total"/>
+                <field name="expense_growth_rate" widget="badge"
+                       decoration-danger="expense_growth_rate > 30"/>
+                <field name="budgeted_amount"/>
+                <field name="variance_amount"/>
+                <field name="variance_type" widget="badge"
+                       decoration-success="variance_type=='favorable'"
+                       decoration-danger="variance_type=='unfavorable'"/>
+                <field name="spike_detected"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_expense_form" model="ir.ui.view">
+        <field name="name">financial.ai.expense.form</field>
+        <field name="model">financial.ai.expense</field>
+        <field name="arch" type="xml">
+            <form string="Expense Analytics">
+                <sheet>
+                    <group>
+                        <group string="Period">
+                            <field name="date"/>
+                            <field name="period_type"/>
+                            <field name="expense_category"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Expense KPIs">
+                            <field name="total_expenses"/>
+                            <field name="operating_expenses"/>
+                            <field name="expense_growth_rate"/>
+                            <field name="expense_ratio"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Budget vs Actual">
+                            <field name="budgeted_amount"/>
+                            <field name="variance_amount"/>
+                            <field name="variance_percentage"/>
+                            <field name="variance_type"/>
+                        </group>
+                        <group string="Diagnostics">
+                            <field name="spike_detected"/>
+                            <field name="spike_severity"/>
+                            <field name="predicted_expenses"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cost Drivers">
+                            <field name="cost_drivers"/>
+                        </page>
+                        <page string="Root Cause">
+                            <field name="root_cause_analysis"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_expense_analytics" model="ir.actions.act_window">
+        <field name="name">Expense Analytics</field>
+        <field name="res_model">financial.ai.expense</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+    </record>
+
+    <menuitem id="menu_expense_analytics"
+              name="Expense Analytics"
+              parent="menu_financial_ai_analytics"
+              action="action_expense_analytics"
+              sequence="30"/>
+
+    <!-- ============================================================ -->
+    <!--              PROFITABILITY ANALYSIS VIEWS                    -->
+    <!-- ============================================================ -->
+
+    <record id="view_profitability_tree" model="ir.ui.view">
+        <field name="name">financial.ai.profitability.list</field>
+        <field name="model">financial.ai.profitability</field>
+        <field name="arch" type="xml">
+            <list string="Profitability Analysis">
+                <field name="date"/>
+                <field name="total_revenue"/>
+                <field name="gross_profit"/>
+                <field name="gross_margin" widget="badge"
+                       decoration-success="gross_margin > 30"
+                       decoration-warning="gross_margin > 10 and gross_margin &lt;= 30"
+                       decoration-danger="gross_margin &lt;= 10"/>
+                <field name="operating_profit"/>
+                <field name="operating_margin"/>
+                <field name="net_profit"/>
+                <field name="net_margin"/>
+                <field name="margin_trend" widget="badge"
+                       decoration-success="margin_trend=='improving'"
+                       decoration-danger="margin_trend=='declining'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_profitability" model="ir.actions.act_window">
+        <field name="name">Profitability Analysis</field>
+        <field name="res_model">financial.ai.profitability</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+    </record>
+
+    <menuitem id="menu_profitability"
+              name="Profitability"
+              parent="menu_financial_ai_analytics"
+              action="action_profitability"
+              sequence="40"/>
+
+    <!-- ============================================================ -->
+    <!--                CASHFLOW ANALYSIS VIEWS                       -->
+    <!-- ============================================================ -->
+
+    <record id="view_cashflow_tree" model="ir.ui.view">
+        <field name="name">financial.ai.cashflow.list</field>
+        <field name="model">financial.ai.cashflow</field>
+        <field name="arch" type="xml">
+            <list string="Cash Flow Analysis"
+                  decoration-danger="liquidity_alert==True">
+                <field name="date"/>
+                <field name="operating_cash_in"/>
+                <field name="operating_cash_out"/>
+                <field name="operating_net"/>
+                <field name="closing_balance"/>
+                <field name="liquidity_alert"/>
+                <field name="is_forecast" widget="boolean_toggle"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cashflow" model="ir.actions.act_window">
+        <field name="name">Cash Flow Analysis</field>
+        <field name="res_model">financial.ai.cashflow</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+    </record>
+
+    <menuitem id="menu_cashflow"
+              name="Cash Flow"
+              parent="menu_financial_ai_analytics"
+              action="action_cashflow"
+              sequence="50"/>
+
+    <!-- Tax Analysis -->
+    <record id="action_tax_analysis" model="ir.actions.act_window">
+        <field name="name">Tax Analysis</field>
+        <field name="res_model">financial.ai.tax</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_tax_analysis"
+              name="Tax Analysis"
+              parent="menu_financial_ai_analytics"
+              action="action_tax_analysis"
+              sequence="60"/>
+
+</odoo>

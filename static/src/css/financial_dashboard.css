@@ -1,0 +1,304 @@
+/* Financial AI Intelligence — Dashboard Styles */
+
+/* ============================================================
+   Dashboard Layout
+   ============================================================ */
+
+/* Allow the Odoo action container to scroll for our dashboard */
+.o_action_manager .o_action:has(.o_financial_ai_dashboard) {
+    overflow: auto !important;
+}
+
+.o_financial_ai_dashboard {
+    background: #f8f9fa;
+    min-height: 100%;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.o_financial_ai_dashboard .dashboard-header {
+    background: linear-gradient(135deg, #727ce9 0%, #6072ff 100%);
+    color: #ffffff;
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(26, 35, 126, 0.3);
+}
+
+.o_financial_ai_dashboard .dashboard-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.o_financial_ai_dashboard .dashboard-header .subtitle {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-top: 0.3rem;
+}
+
+/* ============================================================
+   KPI Cards
+   ============================================================ */
+
+.o_financial_ai_dashboard .kpi-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-left: 4px solid transparent;
+    margin-bottom: 1rem;
+}
+
+.o_financial_ai_dashboard .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.o_financial_ai_dashboard .kpi-card.revenue {
+    border-left-color: #4CAF50;
+}
+
+.o_financial_ai_dashboard .kpi-card.expense {
+    border-left-color: #F44336;
+}
+
+.o_financial_ai_dashboard .kpi-card.profit {
+    border-left-color: #2196F3;
+}
+
+.o_financial_ai_dashboard .kpi-card.cashflow {
+    border-left-color: #FF9800;
+}
+
+.o_financial_ai_dashboard .kpi-card.risk {
+    border-left-color: #9C27B0;
+}
+
+.o_financial_ai_dashboard .kpi-card.fraud {
+    border-left-color: #E91E63;
+}
+
+.o_financial_ai_dashboard .kpi-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a237e;
+    line-height: 1.2;
+}
+
+.o_financial_ai_dashboard .kpi-label {
+    font-size: 0.85rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.3rem;
+}
+
+.o_financial_ai_dashboard .kpi-trend {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+.o_financial_ai_dashboard .kpi-trend.up {
+    color: #4CAF50;
+}
+
+.o_financial_ai_dashboard .kpi-trend.down {
+    color: #F44336;
+}
+
+.o_financial_ai_dashboard .kpi-trend.stable {
+    color: #FF9800;
+}
+
+/* ============================================================
+   Chart Containers
+   ============================================================ */
+
+.o_financial_ai_dashboard .chart-container {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.o_financial_ai_dashboard .chart-container .chart-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a237e;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e8eaf6;
+}
+
+/* ============================================================
+   Alert & Severity Badges
+   ============================================================ */
+
+.o_financial_ai_dashboard .severity-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.severity-badge.critical {
+    background: #FFCDD2;
+    color: #B71C1C;
+}
+
+.severity-badge.high {
+    background: #FFE0B2;
+    color: #E65100;
+}
+
+.severity-badge.medium {
+    background: #FFF9C4;
+    color: #F57F17;
+}
+
+.severity-badge.low {
+    background: #C8E6C9;
+    color: #1B5E20;
+}
+
+/* ============================================================
+   Risk Heatmap
+   ============================================================ */
+
+.o_financial_ai_dashboard .risk-cell {
+    padding: 0.5rem;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.risk-cell.very-low { background: #E8F5E9; color: #2E7D32; }
+.risk-cell.low      { background: #C8E6C9; color: #2E7D32; }
+.risk-cell.medium   { background: #FFF9C4; color: #F57F17; }
+.risk-cell.high     { background: #FFE0B2; color: #E65100; }
+.risk-cell.very-high { background: #FFCDD2; color: #B71C1C; }
+
+/* ============================================================
+   AI Assistant
+   ============================================================ */
+
+.o_financial_ai_assistant {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1050;
+}
+
+.o_financial_ai_assistant .assistant-toggle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a237e, #3949ab);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 16px rgba(26, 35, 126, 0.4);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.o_financial_ai_assistant .assistant-toggle:hover {
+    transform: scale(1.1);
+}
+
+.o_financial_ai_assistant .assistant-panel {
+    position: absolute;
+    bottom: 70px;
+    right: 0;
+    width: 380px;
+    max-height: 500px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    display: none;
+    overflow: hidden;
+}
+
+.o_financial_ai_assistant .assistant-panel.open {
+    display: block;
+}
+
+.o_financial_ai_assistant .assistant-header {
+    background: linear-gradient(135deg, #1a237e, #3949ab);
+    color: #fff;
+    padding: 1rem;
+    font-weight: 600;
+}
+
+.o_financial_ai_assistant .assistant-body {
+    padding: 1rem;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.o_financial_ai_assistant .assistant-input {
+    display: flex;
+    padding: 0.75rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+.o_financial_ai_assistant .assistant-input input {
+    flex: 1;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.o_financial_ai_assistant .assistant-input button {
+    margin-left: 0.5rem;
+    background: #1a237e;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+}
+
+/* ============================================================
+   Recommendation Cards
+   ============================================================ */
+
+.o_financial_ai_dashboard .rec-card {
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    transition: background 0.2s;
+}
+
+.o_financial_ai_dashboard .rec-card:hover {
+    background: #f5f5f5;
+}
+
+.o_financial_ai_dashboard .rec-card .rec-savings {
+    color: #4CAF50;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 768px) {
+    .o_financial_ai_dashboard .kpi-value {
+        font-size: 1.5rem;
+    }
+    .o_financial_ai_assistant .assistant-panel {
+        width: 300px;
+    }
+}
